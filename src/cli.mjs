@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 export function parseCsv(input) {
   return input
-    .trim()
+    .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => line.split(',').map((cell) => cell.trim()));
+    .filter((line) => line.length > 0)
+    .map((line) => line.split(','));
 }
 
 function indexRows(rows, index, key, source) {

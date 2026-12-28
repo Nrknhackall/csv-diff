@@ -18,6 +18,24 @@ test('reports added, removed and changed keyed rows', () => {
   });
 });
 
+test('preserves spaces in fields and keys while accepting a UTF-8 BOM', () => {
+  assert.deepEqual(diffCsv('id,name\n1, Acme \n', 'id,name\n1,Acme\n', 'id'), {
+    added: [],
+    removed: [],
+    changed: ['1'],
+  });
+  assert.deepEqual(diffCsv('id,name\n 1,Acme\n', 'id,name\n1,Acme\n', 'id'), {
+    added: ['1'],
+    removed: [' 1'],
+    changed: [],
+  });
+  assert.deepEqual(diffCsv('\uFEFFid,name\n1,A\n', 'id,name\n1,A\n', 'id'), {
+    added: [],
+    removed: [],
+    changed: [],
+  });
+});
+
 test('rejects duplicate keys in either CSV instead of overwriting a row', () => {
   assert.throws(
     () => diffCsv('id,name\n1,A\n1,B', 'id,name\n1,A', 'id'),
